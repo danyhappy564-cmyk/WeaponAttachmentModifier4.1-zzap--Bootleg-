@@ -1,4 +1,6 @@
 using BepInEx;
+using BepInEx.Unity.IL2CPP;
+using Spt50.WeaponAttachmentModifier_Client;
 
 namespace WeaponAttachmentModifier.Client;
 
@@ -12,28 +14,24 @@ namespace WeaponAttachmentModifier.Client;
 /// No Harmony patches: the plugin only writes public fields on templates the game already has
 /// loaded, which is why it has nothing to bind against and nothing to break on a game update.
 /// </summary>
-[BepInPlugin(PluginGuid, "Weapon Attachment Modifier", "3.0.0")]
-public class WeaponAttachmentModifierPlugin : BaseUnityPlugin
+[BepInPlugin(PluginGuid, "Weapon Attachment Modifier", "4.0.0")]
+public class WeaponAttachmentModifierPlugin : BasePlugin
 {
     public const string PluginGuid = "com.mconie.weaponattachmentmodifier.client";
 
     private TemplateTuner _tuner = null!;
 
-    private void Awake()
+    public override void Load()
     {
         var settings = new TunerSettings(Config);
-        _tuner = new TemplateTuner(Logger, settings);
+        _tuner = new TemplateTuner(Log, settings);
 
         // One handler covers every entry, so each F12 edit schedules a re-apply on the next
         // frame. It also fires for a Config.Reload(), which is what picks up hand edits to the
         // .cfg.
         Config.SettingChanged += (_, _) => _tuner.MarkDirty();
 
-        Logger.LogInfo("Weapon Attachment Modifier client loaded. Adjust it with F12.");
-    }
-
-    private void Update()
-    {
-        _tuner.Tick();
+        Log.LogInfo("Weapon Attachment Modifier client loaded. Adjust it with F12.");
+        PluginRunner.Start(this, update: _tuner.Tick);
     }
 }

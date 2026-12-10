@@ -21,128 +21,75 @@
 
 ## Changelog
 
-The full changelog (1 entry) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). Per-release summaries: [Releases](../../releases).
+The full changelog (2 entries) is in the [`changelog/`](changelog/) folder, 10 per file (higher number = newer, latest: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). Per-release summaries: [Releases](../../releases).
 
 # Weapon Attachment Modifier
 
-Adjusts weapon attachment **ergonomics, recoil, and barrel durability burn**. Ported to **SPT 4.1.5**.
+Scales the **ergonomics, recoil and barrel durability burn** of foregrips, stocks, pistol grips and muzzle devices. Can be changed live in the F12 menu.
 
-> Original: **McOnie** — https://github.com/McOnie/WeaponAttachmentModifier (SPT 4.0.3) · MIT
-> This repository ports the original to 4.1 and adds a new BepInEx client plugin for **live adjustment through F12**.
+**Current target: SPT 5.0**
 
-## Two components
+Original: [McOnie/WeaponAttachmentModifier](https://github.com/McOnie/WeaponAttachmentModifier) (MIT). The F12 client part was added in this fork.
 
-| | Location | Configure in | Applies |
-|---|---|---|---|
-| **Server mod** | `user\mods\WeaponAttachmentModifier` | `config\config.jsonc` | Written into the DB at server startup |
-| **Client plugin** | `BepInEx\plugins\WeaponAttachmentModifier` | **F12** | Live, without restarting |
+## How to use
 
-Both have **fully neutral defaults**: all multipliers are `1.0`, all overrides off. Installing alone changes nothing; adjust one component to see an effect.
+A fresh install changes nothing, because every multiplier is `1.0`. Pick **one** place to change values. If you use both, they multiply.
 
-**Their effects multiply.** The plugin uses the values received from the server as its baseline and applies its own settings on top. Use only one for tuning: leave `config.jsonc` unchanged and **adjust only through F12** (the convenient option), or leave F12 unchanged and edit the file. Setting both to 1.5 produces 2.25.
-
-Neither requires the other. You can use the server mod or plugin alone.
-
-## Using the BepInEx Configuration Manager (F12)
-
-Launch the game, press **F12** → *Weapon Attachment Modifier*. Four sections:
-
-- `1. Foregrip` — ergonomics, recoil
-- `2. Stock` — ergonomics, recoil
-- `3. Pistol Grip` — ergonomics
-- `4. Muzzle Device` — ergonomics, recoil, durability burn (flash hiders, compensators, suppressors, and thread adapters share this section).
-
-Each stat has a **Multiplier slider**. The **Advanced** toggle reveals *Override Mode* / *Override Value* for setting an exact number instead of a multiplier.
-
-Changes apply when you release the slider. Returning to `1.0` or disabling `0. General → Enabled` **restores the exact server values**. Calculations always start from the original baseline, not the last modified value, so values cannot accumulate or get stuck.
-
-One limitation: **guns already brought into an ongoing raid** retain their creation-time values. Adjust in the hideout or main menu to apply changes from the next raid.
-
-## What the multipliers mean
-
-### Ergonomics
-Here, **the sign changes the meaning**: positive attachment ergonomics is a bonus, negative is a penalty. Multipliers therefore **increase bonuses** and **reduce penalties**:
-
-- `+10` with `2.0` → `+20`
-- `-10` with `2.0` → `-5`
-
-Values above `1.0` always improve the gun; values below it always worsen it.
-
-### Recoil
-Simple multiplication. Attachment recoil values are percentages; more negative means greater recoil reduction:
-
-- `-20%` with `1.5` → `-30%`
-- `-20%` with `0.5` → `-10%`
-
-### Durability Burn
-Simple multiplication, muzzle devices only. Above `1.0`, the barrel wears faster:
-
-- `+50%` with `1.5` → `+75%`
-
-## Override modes
-
-Both components use the same three modes in the same priority order: HardSet first, then Additive, then multipliers.
-
-| Mode | Effect |
+| Where | Takes effect |
 |---|---|
-| **HardSet** | Ignores the item's value and uses your value |
-| **Additive** | Item value **+** your value |
-| **Off** / Multiplier | Applies the multiplier rules above |
+| **F12** → Weapon Attachment Modifier | At once. A gun already carried into a raid changes from the next raid |
+| `config/config.jsonc` of the server part | On server restart |
 
-Calculations live in the single file `Shared/AttachmentStats.cs`, **compiled into both** the server mod and plugin. Identical numbers in F12 and `config.jsonc` therefore produce identical results.
+## Settings (F12)
 
-## Per-item overrides
+| Section | Values |
+|---|---|
+| `1. Foregrip` | Ergonomics, recoil |
+| `2. Stock` | Ergonomics, recoil |
+| `3. Pistol Grip` | Ergonomics |
+| `4. Muzzle Device` (flash hiders, compensators, suppressors, adapters) | Ergonomics, recoil, durability burn |
 
-Use template IDs in `config.jsonc`'s `SpecificAttachmentOverrides` to set individual attachment values. Listed items receive exactly those values and skip category tuning.
+Every value has a `Multiplier`. For an exact number use `Override Mode` and `Override Value` in the advanced settings.
 
-**Server only**: F12 has no list editor. Commented examples are included in the config. Only listed entries change; a stat absent from an item is ignored.
+| Override Mode | Result |
+|---|---|
+| `Off` | Uses the multiplier |
+| `HardSet` | Ignores the original value and uses yours |
+| `Additive` | Original value + yours |
 
-## Building
+Turn off `Enabled` in `0. General` to return to the original values.
 
-The default `SptRoot` in `Directory.Build.props` is `E:\SPT 4.1`. For other paths, create `local.props` (gitignored) or use the command line:
+### What the multiplier does
+
+| Value | Math | Example |
+|---|---|---|
+| Ergonomics | Above 1, bonuses grow and penalties shrink | At 2.0, `+10` → `+20` and `-10` → `-5` |
+| Recoil | Plain multiply | At 1.5, `-20%` → `-30%` |
+| Durability burn | Plain multiply | At 1.5, `+50%` → `+75%` (barrel wears faster) |
+
+## Changing a single attachment
+
+Add the item ID and values to `SpecificAttachmentOverrides` in `config.jsonc` and only that attachment gets exactly those values. The file contains an example. F12 does not offer this.
+
+## Install
+
+Extract `WeaponAttachmentModifier-4.0.0.zip` into the SPT folder.
+
+| Part | Location |
+|---|---|
+| Client | `BepInEx/plugins/WeaponAttachmentModifier/` |
+| Server | `SPT_Runtime/user/mods/WeaponAttachmentModifier/` |
+
+The client alone is enough for F12, the server alone is enough for the config file.
+
+## Build
 
 ```
-dotnet build -c Release -p:SptRoot="D:\내SPT경로"
+dotnet build WeaponAttachmentModifier.csproj -c Release
 ```
 
-Successful builds deploy automatically:
-
-- `$(SptRoot)\SPT_Runtime\user\mods\WeaponAttachmentModifier\` — server mod, plus `config\config.jsonc` **only on the first build** (existing configs are never overwritten).
-- `$(SptRoot)\BepInEx\plugins\WeaponAttachmentModifier\` — client plugin.
-
-If running the server/game locks the DLL, use `-p:SkipDeploy=true`. To disable deployment entirely, set `SptRoot` to `CHANGE_ME`. Deployment runs only on Windows because `SptRoot` is a Windows path; force it elsewhere with `-p:OS=Windows_NT`.
-
-## Changes for the 4.1 port
-
-- `AbstractModMetadata` → `IModMetadata` interface (`IsBundleMod` removed, `HasPrepatcher` added); `IOnLoad.OnLoad()` → `OnLoadAsync(CancellationToken)`.
-- `DatabaseServer` / `DatabaseTables` were removed, so `TemplateTable` is injected directly.
-- `OnLoadOrder.PostDBModLoader` was removed. Moved to 4.1's final slot, `PostLoad`, so attachments added by other mods are also tuned.
-- **Ergonomics and recoil are no longer rounded to integers.** The original accessed these through reflection and rounded on input. In 4.1 they are simply `double?`, and actual templates commonly contain values such as `-21.25` recoil and `-0.5` ergonomics. Multiplying `-0.5` ergonomics by `1.2` previously rounded to `-1`, causing a **67% error**. Nothing is rounded now.
-- A missing or malformed `config.jsonc` now logs one error and changes nothing rather than terminating the server. This matters because **the original repository did not contain the config file the mod reads**.
-
-## How the client plugin updates live
-
-Writes tuned values directly to loaded client item templates. This works because none of the following paths cache them:
-
-```csharp
-// EFT.InventoryLogic.Mod
-public float Ergonomics => GetTemplate<ModTemplate>().Ergonomics;
-
-// EFT.InventoryLogic.Weapon
-public float ErgonomicsDelta => Mods.Sum(mod => mod.Template.Ergonomics) / Mathf.Max(1f, Template.Ergonomics);
-public float RecoilDelta    => Mods.Sum(mod => mod.Template.Recoil) / 100f;
-```
-
-Every read recalculates totals from the templates. A single slider therefore changes inspection, inventory stat bars, and actual gun recoil together without restarting.
-
-**There are no Harmony patches.** `ItemFactory`, `ItemTemplates`, and the `ModTemplate` family are public in 4.1's deobfuscated assembly, requiring neither publicized builds nor `spt-reflection`, with nothing to rebind after game updates.
-
-## Verification
-
-- Client plugin: compiled against the **actual 4.1.5 `Assembly-CSharp.dll`** with zero warnings. Without reflection, compilation itself verifies binding.
-- Server: 42 harness checks passed—priority (HardSet > Additive > multiplier), division for negative ergonomics and near-zero guards, decimal precision, individual overrides replacing category tuning, leaving unrelated items unchanged, case-sensitive config binding through SPT's own `JsonUtil`, and no crash for missing config.
-- Deployment: both DLLs and config reached their intended locations in a replica `SPT_Runtime` + root `BepInEx` layout; edited configs were not overwritten.
+Builds the client as well and creates `release/WeaponAttachmentModifier-<version>.zip`. No game install needed.
 
 ## License
 
-Original author: **McOnie**, MIT. See `LICENSE`.
+MIT. See [LICENSE](LICENSE).

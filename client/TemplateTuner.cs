@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BepInEx.Logging;
 using Comfort.Common;
@@ -43,9 +44,9 @@ internal sealed class TemplateTuner
 
     private readonly List<Entry> _entries = new();
 
-    // Reference identity, so a template we already captured is never re-captured from values we
-    // ourselves wrote.
-    private readonly HashSet<ItemTemplate> _captured = new();
+    // Keyed by the game object itself, so a template we already captured is never re-captured from
+    // values we ourselves wrote.
+    private readonly HashSet<IntPtr> _captured = new();
 
     private ItemTemplates? _bound;
     private int _boundCount = -1;
@@ -77,7 +78,7 @@ internal sealed class TemplateTuner
             return;
         }
 
-        if (!ReferenceEquals(templates, _bound))
+        if (!Il2.Same(templates, _bound))
         {
             // A different dictionary means templates were just (re)loaded from the server, so
             // everything in it is pristine and the whole baseline is rebuilt.
@@ -113,21 +114,22 @@ internal sealed class TemplateTuner
         }
 
         var added = 0;
-        foreach (var pair in templates)
+        foreach (var template in templates.Values)
         {
-            var template = pair.Value;
-            if (template == null || _captured.Contains(template))
+            if (template == null || _captured.Contains(template.Pointer))
             {
                 continue;
             }
 
             // ParentId is the template's _parent, the same 24-hex category id the server config
             // groups by.
-            var parentId = template.ParentId?.ToString();
-            if (string.IsNullOrEmpty(parentId))
+            var parent = template.ParentId;
+            if (parent == null || !parent.HasValue)
             {
                 continue;
             }
+
+            var parentId = parent.Value.ToString();
 
             Category category;
             if (parentId == AttachmentCategories.Foregrip)
@@ -155,12 +157,12 @@ internal sealed class TemplateTuner
             // StockTemplate, PistolGripTemplate, and MuzzleModTemplate with SilencerTemplate and
             // MuzzleComboTemplate under it), so Ergonomics and Recoil are always reachable.
             // Anything else in the category is left alone rather than guessed at.
-            if (!(template is ModTemplate modTemplate))
+            if (!Il2.Is(template, out ModTemplate modTemplate))
             {
                 continue;
             }
 
-            var muzzle = modTemplate as MuzzleModTemplate;
+            var muzzle = Il2.As<MuzzleModTemplate>(modTemplate);
             _entries.Add(new Entry
             {
                 Template = modTemplate,
@@ -170,7 +172,7 @@ internal sealed class TemplateTuner
                 BaseRecoil = modTemplate.Recoil,
                 BaseDurabilityBurn = muzzle?.DurabilityBurnModificator ?? 0f,
             });
-            _captured.Add(template);
+            _captured.Add(template.Pointer);
             added++;
         }
 

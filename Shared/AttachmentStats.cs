@@ -23,12 +23,15 @@ public static class AttachmentCategories
     public const string Foregrip = "55818af64bdc2d5b648b4570";
     public const string Stock = "55818a594bdc2db9688b456a";
     public const string PistolGrip = "55818a684bdc2ddd698b456d";
-    public const string MuzzleBrake = "5448fe394bdc2d0d028b456c";
+    /// <summary>The umbrella "Muzzle" category. No vanilla item sits in it directly, but a modded one might.</summary>
+    public const string Muzzle = "5448fe394bdc2d0d028b456c";
+    /// <summary>Muzzle brakes, compensators and flash hiders.</summary>
+    public const string MuzzleBrake = "550aa4bf4bdc2dd6348b456b";
     public const string Suppressor = "550aa4cd4bdc2dd8348b456c";
     public const string MuzzleAdapter = "550aa4dd4bdc2dc9348b4569";
 
     public static bool IsMuzzleDevice(string parentId) =>
-        parentId == MuzzleBrake || parentId == Suppressor || parentId == MuzzleAdapter;
+        parentId == Muzzle || parentId == MuzzleBrake || parentId == Suppressor || parentId == MuzzleAdapter;
 }
 
 /// <summary>
@@ -45,8 +48,8 @@ public class StatSettings
 }
 
 /// <summary>
-/// The tuning formula, kept in one place and compiled into both the server mod (net10.0) and
-/// the BepInEx plugin (netstandard2.1) so an F12 slider and a config.jsonc value with the same
+/// The tuning formula, kept in one place and compiled into both the server mod  and
+/// the BepInEx plugin  so an F12 slider and a config.jsonc value with the same
 /// number always produce the same stat.
 /// </summary>
 public static class StatMath

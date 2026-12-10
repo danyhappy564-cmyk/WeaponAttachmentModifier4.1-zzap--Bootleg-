@@ -13,16 +13,10 @@ namespace WeaponAttachmentModifier;
 /// Rewrites attachment stats in the item database at server start, from
 /// <c>config/config.jsonc</c>.
 ///
-/// SPT 4.1 notes:
-/// <list type="bullet">
-/// <item><c>DatabaseServer</c>/<c>DatabaseTables</c> are gone; the tables are injected
-/// individually, so this takes <see cref="TemplateTable"/> and reads <c>.Items</c>.</item>
-/// <item><c>IOnLoad.OnLoad()</c> became <c>OnLoadAsync(CancellationToken)</c>.</item>
-/// <item><c>OnLoadOrder.PostDBModLoader</c> is gone. <c>PostLoad</c> is the last slot, which is
-/// where this belongs: attachments added by other mods (ECOT, the WTT packs, ...) register well
-/// before it, so running last means their muzzle devices and grips get retuned too. None of the
-/// three stats feed handbook or flea pricing, so running after the ragfair pass is harmless.</item>
-/// </list>
+/// <c>PostLoad</c> is the last slot, which is where this belongs: attachments added by other mods
+/// (ECOT, the WTT packs, ...) register well before it, so running last means their muzzle devices
+/// and grips get retuned too. None of the three stats feed handbook or flea pricing, so running
+/// after the ragfair pass is harmless.
 /// </summary>
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.PostLoad + 100)]
 public class WeaponAttachmentModifierMod(
@@ -194,7 +188,7 @@ public class WeaponAttachmentModifierMod(
     }
 
     // Ergonomics, Recoil and DurabilityBurnModificator are all `double?` on
-    // TemplateItemProperties in 4.1, so these are plain accessors. Upstream reached them through
+    // TemplateItemProperties, so these are plain accessors. Upstream reached them through
     // reflection (FindProp/SetNumber/SetFloat) and rounded ergonomics and recoil to whole
     // numbers on the way in, which is wrong for this data: real templates carry values like
     // -21.25 recoil and -0.5 ergonomics, and rounding a 1.2x multiplier on -0.5 ergo turned it
