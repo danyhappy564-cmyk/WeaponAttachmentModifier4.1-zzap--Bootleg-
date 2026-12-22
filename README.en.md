@@ -29,6 +29,8 @@ Scales the **ergonomics, recoil and barrel durability burn** of foregrips, stock
 
 **Current target: SPT 5.0**
 
+On SPT 4.1, use the [previous release (4.1)](https://github.com/danyhappy564-cmyk/WeaponAttachmentModifier4.1-zzap--Bootleg-/releases/tag/4.1). Its source is on the [`4.1` branch](https://github.com/danyhappy564-cmyk/WeaponAttachmentModifier4.1-zzap--Bootleg-/tree/refs/heads/4.1).
+
 Original: [McOnie/WeaponAttachmentModifier](https://github.com/McOnie/WeaponAttachmentModifier) (MIT). The F12 client part was added in this fork.
 
 ## How to use
